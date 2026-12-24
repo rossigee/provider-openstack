@@ -19,6 +19,9 @@ import (
 	"github.com/crossplane/crossplane-runtime/v2/pkg/reconciler/managed"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	"github.com/rossigee/provider-openstack/internal/features"
+
+	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/types"
 )
 
 const (
@@ -124,12 +127,30 @@ func (e *openstackUserClient) Create(ctx context.Context, mg resource.Managed) (
 		return managed.ExternalCreation{}, errors.New(errNotUserResource)
 	}
 
+	password := cr.Spec.ForProvider.Password
+	if cr.Spec.ForProvider.PasswordSecretRef != nil {
+		ref := cr.Spec.ForProvider.PasswordSecretRef
+		var secret corev1.Secret
+		if err := e.kube.Get(ctx, types.NamespacedName{Namespace: cr.GetNamespace(), Name: ref.Name}, &secret); err != nil {
+			return managed.ExternalCreation{}, fmt.Errorf("%s: %w", errCreateUser, err)
+		}
+		key := ref.Key
+		if key == "" {
+			key = "password"
+		}
+		val, ok := secret.Data[key]
+		if !ok {
+			return managed.ExternalCreation{}, fmt.Errorf("%s: secret %q has no key %q", errCreateUser, ref.Name, key)
+		}
+		password = string(val)
+	}
+
 	createOpts := users.CreateOpts{
 		Name:             cr.Spec.ForProvider.Name,
 		Description:      cr.Spec.ForProvider.Description,
 		DomainID:         cr.Spec.ForProvider.DomainID,
 		DefaultProjectID: cr.Spec.ForProvider.DefaultProjectID,
-		Password:         cr.Spec.ForProvider.Password,
+		Password:         password,
 		Enabled:          cr.Spec.ForProvider.Enabled,
 	}
 

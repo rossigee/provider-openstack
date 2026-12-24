@@ -24,10 +24,13 @@ type UserParameters struct {
 	Description      string            `json:"description,omitempty"`
 	DomainID         string            `json:"domainId,omitempty"`
 	DefaultProjectID string            `json:"defaultProjectId,omitempty"`
-	Email            string            `json:"email,omitempty"`
-	Password         string            `json:"password,omitempty"`
-	Enabled          *bool             `json:"enabled,omitempty"`
-	Options          map[string]string `json:"options,omitempty"`
+	Email             string                       `json:"email,omitempty"`
+	Password          string                       `json:"password,omitempty"`
+	// PasswordSecretRef references a secret key in the same namespace that
+	// contains the user's password. Takes precedence over Password when set.
+	PasswordSecretRef *xpv1.LocalSecretKeySelector `json:"passwordSecretRef,omitempty"`
+	Enabled           *bool                        `json:"enabled,omitempty"`
+	Options           map[string]string            `json:"options,omitempty"`
 }
 
 type UserObservation struct {

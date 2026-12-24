@@ -136,13 +136,17 @@ func (e *openstackKeyPairClient) Create(ctx context.Context, mg resource.Managed
 
 	meta.SetExternalName(cr, kp.Name)
 
+	cd := managed.ConnectionDetails{}
+	if kp.PrivateKey != "" {
+		cd["privateKey"] = []byte(kp.PrivateKey)
+	}
 	return managed.ExternalCreation{
-		ConnectionDetails: nil,
+		ConnectionDetails: cd,
 	}, nil
 }
 
 func (e *openstackKeyPairClient) Update(ctx context.Context, mg resource.Managed) (managed.ExternalUpdate, error) {
-	return managed.ExternalUpdate{}, nil
+	return managed.ExternalUpdate{}, errors.New("keypair update is not supported; delete and recreate")
 }
 
 func (e *openstackKeyPairClient) Delete(ctx context.Context, mg resource.Managed) (managed.ExternalDelete, error) {

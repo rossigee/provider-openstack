@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.3.5] - 2026-12-25
+
+### Fixed
+- ProviderConfig reference extraction for namespaced managed resources. Controllers no longer fail with "managed resource does not implement GetProviderConfigReference"; the namespaced ProviderConfig is looked up in the resource namespace.
+- Generated Nova keypair private keys are returned via ConnectionDetails. KeyPair Update now errors instead of silently no-op'ing.
+
+### Added
+- `User.spec.forProvider.passwordSecretRef` to source the Keystone password from a same-namespace Secret.
+
+### Changed
+- Built with Go 1.27.5 (previously 1.27.4).
+- Bumped Go module dependencies. `crossplane-runtime/v2` remains on the rossigee fork `v2.5.0-dev-5`.
 
 ## [1.3.2] - 2026-09-24
 
