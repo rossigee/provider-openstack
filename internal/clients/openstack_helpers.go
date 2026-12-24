@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"reflect"
 
 	xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 	"github.com/gophercloud/gophercloud/v2"
@@ -24,27 +25,78 @@ const (
 	errUnmarshalCredentials = "cannot unmarshal credentials"
 )
 
-// GetProviderConfigReference extracts the ProviderConfig reference from a
-// managed resource that embeds xpv2.ClusterManagedResourceSpec.
-// This is needed because resource.Managed in crossplane-runtime v2 does not
-// expose GetProviderConfigReference().
-type providerConfigRefGetter interface {
-	GetProviderConfigReference() *xpv2.Reference
+// openStackProviderConfigRef extracts the ProviderConfig reference from a
+// managed resource. OpenStack managed resources embed ManagedResourceSpec
+// (which carries ProviderConfigReference) but do not generate the
+// GetProviderConfigReference() accessor, so we read the embedded field
+// directly (with a fallback to the typed/legacy interfaces).
+func openStackProviderConfigRef(mg resource.Managed) *xpv2.ProviderConfigReference {
+	if pcg, ok := mg.(interface {
+		GetProviderConfigReference() *xpv2.ProviderConfigReference
+	}); ok {
+		return pcg.GetProviderConfigReference()
+	}
+	if pcg, ok := mg.(interface{ GetProviderConfigReference() *xpv2.Reference }); ok {
+		if ref := pcg.GetProviderConfigReference(); ref != nil {
+			return &xpv2.ProviderConfigReference{Name: ref.Name}
+		}
+	}
+	v := reflect.ValueOf(mg)
+	if v.Kind() == reflect.Pointer {
+		v = v.Elem()
+	}
+	if v.Kind() != reflect.Struct {
+		return nil
+	}
+	specField := v.FieldByName("Spec")
+	if !specField.IsValid() {
+		return nil
+	}
+	if specField.Kind() == reflect.Pointer {
+		if specField.IsNil() {
+			return nil
+		}
+		specField = specField.Elem()
+	}
+	if specField.Kind() != reflect.Struct {
+		return nil
+	}
+	msrField := specField.FieldByName("ManagedResourceSpec")
+	if !msrField.IsValid() {
+		return nil
+	}
+	if msrField.Kind() == reflect.Pointer {
+		if msrField.IsNil() {
+			return nil
+		}
+		msrField = msrField.Elem()
+	}
+	if msrField.Kind() != reflect.Struct {
+		return nil
+	}
+	pcRefField := msrField.FieldByName("ProviderConfigReference")
+	if !pcRefField.IsValid() || pcRefField.IsNil() {
+		return nil
+	}
+	if ref, ok := pcRefField.Interface().(*xpv2.ProviderConfigReference); ok {
+		return ref
+	}
+	return nil
 }
 
 // NewOpenStackClient creates a new gophercloud authenticated client from the
 // ProviderConfig referenced by the given managed resource.
 func NewOpenStackClient(ctx context.Context, kube client.Client, mg resource.Managed) (*gophercloud.ProviderClient, error) {
-	pcg, ok := mg.(providerConfigRefGetter)
-	if !ok {
-		return nil, fmt.Errorf("managed resource does not implement GetProviderConfigReference")
-	}
-	configRef := pcg.GetProviderConfigReference()
+	configRef := openStackProviderConfigRef(mg)
 	if configRef == nil {
 		return nil, errors.New(errNoProviderConfig)
 	}
 	pc := &v1beta1.ProviderConfig{}
-	if err := kube.Get(ctx, types.NamespacedName{Name: configRef.Name}, pc); err != nil {
+	namespace := mg.GetNamespace()
+	if namespace == "" {
+		namespace = "crossplane-system"
+	}
+	if err := kube.Get(ctx, types.NamespacedName{Name: configRef.Name, Namespace: namespace}, pc); err != nil {
 		return nil, fmt.Errorf("%s: %w", errGetProviderConfig, err)
 	}
 

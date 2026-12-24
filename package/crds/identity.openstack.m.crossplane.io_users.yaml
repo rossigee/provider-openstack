@@ -75,6 +75,18 @@ spec:
                     type: object
                   password:
                     type: string
+                  passwordSecretRef:
+                    description: PasswordSecretRef references a secret key in the same namespace that contains the user's password. Takes precedence over Password when set.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
                 required:
                 - name
                 type: object
