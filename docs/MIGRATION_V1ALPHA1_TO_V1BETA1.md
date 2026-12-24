@@ -49,7 +49,7 @@ spec:
 ### 1. Update Provider Installation
 
 ```bash
-kubectl crossplane install provider ghcr.io/rossigee/provider-openstack:v1.3.2
+kubectl crossplane install provider ghcr.io/rossigee/provider-openstack:v1.3.5
 ```
 
 ### 2. Backup Existing Resources

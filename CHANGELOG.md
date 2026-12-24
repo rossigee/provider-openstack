@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Built with Go 1.27.5 (previously 1.27.4).
 - Bumped Go module dependencies. `crossplane-runtime/v2` remains on the rossigee fork `v2.5.0-dev-5`.
+- Install and example package pins now reference v1.3.5.
 
 ## [1.3.2] - 2026-09-24
 

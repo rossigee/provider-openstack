@@ -29,7 +29,7 @@ kubectl wait -n crossplane-system --for=condition=Ready pods -l app.kubernetes.i
 ### 2. Install Provider OpenStack
 
 ```bash
-kubectl crossplane install provider ghcr.io/rossigee/provider-openstack:v1.3.2
+kubectl crossplane install provider ghcr.io/rossigee/provider-openstack:v1.3.5
 ```
 
 Verify installation:

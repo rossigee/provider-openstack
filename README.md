@@ -11,7 +11,7 @@ A native [Crossplane](https://crossplane.io/) provider for managing OpenStack re
 
 ## Container Registry
 
-- **Primary**: `ghcr.io/rossigee/provider-openstack:v1.3.2`
+- **Primary**: `ghcr.io/rossigee/provider-openstack:v1.3.5`
 
 ## Overview
 
@@ -99,7 +99,7 @@ kind: Provider
 metadata:
   name: provider-openstack
 spec:
-  package: ghcr.io/rossigee/provider-openstack:v1.3.2
+  package: ghcr.io/rossigee/provider-openstack:v1.3.5
 ```
 
 ### Configuration
