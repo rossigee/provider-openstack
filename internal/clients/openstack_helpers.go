@@ -42,7 +42,7 @@ func openStackProviderConfigRef(mg resource.Managed) *xpv2.ProviderConfigReferen
 		}
 	}
 	v := reflect.ValueOf(mg)
-	if v.Kind() == reflect.Ptr {
+	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
 	}
 	if v.Kind() != reflect.Struct {
@@ -52,7 +52,7 @@ func openStackProviderConfigRef(mg resource.Managed) *xpv2.ProviderConfigReferen
 	if !specField.IsValid() {
 		return nil
 	}
-	if specField.Kind() == reflect.Ptr {
+	if specField.Kind() == reflect.Pointer {
 		if specField.IsNil() {
 			return nil
 		}
@@ -65,7 +65,7 @@ func openStackProviderConfigRef(mg resource.Managed) *xpv2.ProviderConfigReferen
 	if !msrField.IsValid() {
 		return nil
 	}
-	if msrField.Kind() == reflect.Ptr {
+	if msrField.Kind() == reflect.Pointer {
 		if msrField.IsNil() {
 			return nil
 		}
